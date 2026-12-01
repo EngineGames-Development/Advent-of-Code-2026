@@ -21,7 +21,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
       ```bash
       rustc main.rs
       ```
-      2. Run the generated executable:
+   2. Run the generated executable:
       * **macOS / Linux:**
         ```bash
         ./main
