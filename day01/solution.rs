@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::fs;
 
 fn solve(input: &str) -> (u64, u64) {
     let mut counts: HashMap<u64, usize> = HashMap::new();
@@ -32,8 +31,7 @@ fn solve(input: &str) -> (u64, u64) {
 }
 
 fn main() {
-    let input = fs::read_to_string("input.txt")
-        .expect("Failed to read input.txt");
+    let input = include_str!("input.txt");
 
     let (part_1, part_2) = solve(&input);
     
