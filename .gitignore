@@ -1,0 +1,23 @@
+# Advent of Code puzzle inputs (excluded per copyright guidelines)
+input.txt
+inputs/
+*.in
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node.js / JavaScript
+node_modules/
+
+# Rust / C++ / Java
+target/
+*.class
+*.exe
