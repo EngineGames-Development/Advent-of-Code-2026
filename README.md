@@ -1,12 +1,12 @@
 # 🎄 Advent of Code 2026
 
-My solutions for [Advent of Code 2026](https://adventofcode.com), written in **Rust**.
+My solutions for [Advent of Code 2026](https://adventofcode.com), written in **Rust** and **Perl**.
 
 ## 📊 Progress
 
 | Day | Puzzle | Part 1 | Part 2 | Solution |
 | :--- | :--- | :---: | :---: | :--- |
-| 01 | Puzzle Name | ⭐ | ⭐ | [Code](./day01/solution.rs) |
+| 01 | Dusty Shed | ⭐ | ⭐ | [Code](./day01/) |
 | 02 | ... | | | |
 
 ## 🚀 How to Run
@@ -20,14 +20,18 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
    1. Compile the file:
       ```bash
       rustc main.rs
+      perl script.pl
       ```
    2. Run the generated executable:
       * **macOS / Linux:**
         ```bash
         ./main
+        chmod +x script.pl
+        ./script.pl
         ```
       * **Windows:**
         ```powershell
         .\main.exe
+        perl script.pl
         ```
 *Note: In accordance with Advent of Code guidelines, personal puzzle inputs and problem descriptions are not included in this repository.*
