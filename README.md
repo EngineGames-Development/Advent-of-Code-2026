@@ -7,7 +7,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | Day | Puzzle | Part 1 | Part 2 | Solution |
 | :--- | :--- | :---: | :---: | :--- |
 | 01 | Dusty Shed | ⭐ | ⭐ | [Code](./day01/) |
-| 02 | ... | | | |
+| 02 | Fulminating Farmland | ⭐ | ⭐ | [Code](./day02/) |
 
 ## 🚀 How to Run
 
