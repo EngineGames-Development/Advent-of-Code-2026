@@ -1,45 +1,56 @@
+
 use strict;
 use warnings;
 
-open my $fh, '<', 'input.txt' or die $!;
-my @lines = <$fh>;
-chomp @lines;
+open my $fh, '<', 'input.txt' or die "Cannot open input.txt: $!";
 
-my %tree;
-my @trees;
+my %trees;
+my $y = 0;
 
-for my $r (0 .. $#lines) {
-    my @chars = split //, $lines[$r];
-    for my $c (0 .. $#chars) {
-        if ($chars[$c] eq '#') {
-            $tree{"$r,$c"} = 1;
-            push @trees, [$r, $c];
-        }
+while (my $line = <$fh>) {
+    chomp $line;
+
+    my @chars = split //, $line;
+
+    for my $x (0 .. $#chars) {
+        $trees{"$x,$y"} = 1 if $chars[$x] eq '#';
     }
+
+    $y++;
 }
 
-my $squares = 0;
+close $fh;
 
-for my $p1 (@trees) {
-    for my $p2 (@trees) {
-        my ($r1, $c1) = @$p1;
-        my ($r2, $c2) = @$p2;
+sub count_squares {
+    my ($rotated) = @_;
+    my @points = map { [split /,/] } keys %trees;
+    my $count = 0;
 
-        next if $r1 == $r2 && $c1 == $c2;
+    for my $i (0 .. $#points) {
+        for my $j ($i + 1 .. $#points) {
+            my ($x1, $y1) = @{$points[$i]};
+            my ($x2, $y2) = @{$points[$j]};
 
-        my $down  = $r2 - $r1;
-        my $right = $c2 - $c1;
+            my $dx = $x2 - $x1;
+            my $dy = $y2 - $y1;
 
-        my $r3 = $r2 + $right;
-        my $c3 = $c2 - $down;
+            next if !$rotated && $dx != 0 && $dy != 0;
 
-        my $r4 = $r1 + $right;
-        my $c4 = $c1 - $down;
+            for my $sign (-1, 1) {
+                my $px = -$dy * $sign;
+                my $py = $dx * $sign;
 
-        if ($tree{"$r3,$c3"} && $tree{"$r4,$c4"}) {
-            $squares++;
+                my $corner1 = ($x1 + $px) . "," . ($y1 + $py);
+                my $corner2 = ($x2 + $px) . "," . ($y2 + $py);
+
+                $count++ if exists $trees{$corner1}
+                         && exists $trees{$corner2};
+            }
         }
     }
+
+    return $count / 4;
 }
 
-print $squares / 4, "\n";
+print "Part 1: ", count_squares(0), "\n";
+print "Part 2: ", count_squares(1), "\n";
