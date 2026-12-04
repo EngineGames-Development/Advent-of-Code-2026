@@ -9,6 +9,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | 01 | Dusty Shed | ⭐ | ⭐ | [Code](./day01/) |
 | 02 | Fulminating Farmland | ⭐ | ⭐ | [Code](./day02/) |
 | 03 | Foggy Forest | ⭐ | ⭐ | [Code](./day03/) |
+| 04 | Perilous Pier | ⭐ | ⭐ | [Code](./day04/) |
 
 ## 🚀 How to Run
 
