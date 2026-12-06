@@ -10,6 +10,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | 02 | Fulminating Farmland | ⭐ | ⭐ | [Code](./day02/) |
 | 03 | Foggy Forest | ⭐ | ⭐ | [Code](./day03/) |
 | 04 | Perilous Pier | ⭐ | ⭐ | [Code](./day04/) |
+| 05 | Rhythmic Factory | ⭐ | ⭐ | [Code](./day05/) |
 
 ## 🚀 How to Run
 
