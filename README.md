@@ -12,6 +12,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | 04 | Perilous Pier | ⭐ | ⭐ | [Code](./day04/) |
 | 05 | Rhythmic Factory | ⭐ | ⭐ | [Code](./day05/) |
 | 06 | Obscured Airfield | ⭐ | ⭐ | [Code](./day06/) |
+| 07 | Lava Flows | ⭐ | ⭐ | [Code](./day07/) |
 
 ## 🚀 How to Run
 
