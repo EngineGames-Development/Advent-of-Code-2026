@@ -16,6 +16,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | 08 | Word Pass | ⭐ | ⭐ | [Code](./day08/) |
 | 09 | Peaceful Parlor | ⭐ | ⭐ | [Code](./day09/) |
 | 10 | Icy Expanse | ⭐ | ⭐ | [Code](./day10/) |
+| 11 | Sprawling Warehouse | ⭐ | ⭐ | [Code](./day11/) |
 
 ## 🚀 How to Run
 
