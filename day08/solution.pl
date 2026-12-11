@@ -17,9 +17,6 @@ close $fh;
 
 die "invalid input\n" unless defined $seed && defined $start && defined $len;
 
-# Length after step n is L + n(n+1)/2. A letter appended in step n at
-# offset k was copied from index (n-1) + (n-1-k), so each position can be
-# traced back into the seed without building the string.
 sub letter_at {
     my ($p) = @_;
     my $l = length $seed;

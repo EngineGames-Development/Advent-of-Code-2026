@@ -13,9 +13,6 @@ fn isqrt(x: u64) -> u64 {
     r
 }
 
-// Length after step n is L + n(n+1)/2. A letter appended in step n at
-// offset k was copied from index (n-1) + (n-1-k), so each position can be
-// traced back into the seed without building the string.
 fn letter_at(seed: &[u8], mut p: u64) -> char {
     let l = seed.len() as u64;
 

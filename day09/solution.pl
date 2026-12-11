@@ -2,11 +2,9 @@ use strict;
 use warnings;
 no warnings 'recursion';
 
-# Direction bits: up, right, down, left
 my ($U, $R, $D, $L) = (1, 2, 4, 8);
 my @dirs = ([-1, 0, $U, $D], [0, 1, $R, $L], [1, 0, $D, $U], [0, -1, $L, $R]);
 
-# Each trace shape and the two directions it connects to
 my %shape = ('|' => $U | $D, '-' => $L | $R, 'F' => $D | $R,
              '7' => $D | $L, 'L' => $U | $R, 'J' => $U | $L);
 my %cost  = ('|' => 2, '-' => 3, 'F' => 5, '7' => 7, 'L' => 11, 'J' => 13);
@@ -20,8 +18,6 @@ close $fh;
 my $h = @grid;
 my $w = length $grid[0];
 
-# For every tile keep the set of shapes it could still be.
-# Obstructions get undef, damaged traces start with all six shapes.
 my @cand;
 for my $r (0 .. $h - 1) {
     for my $c (0 .. $w - 1) {
@@ -32,7 +28,6 @@ for my $r (0 .. $h - 1) {
     }
 }
 
-# Remove shapes that no neighbour can agree with, until nothing changes.
 my $changed = 1;
 while ($changed) {
     $changed = 0;
@@ -45,7 +40,6 @@ while ($changed) {
                 my ($dr, $dc, $bit, $back) = @$d;
                 my ($nr, $nc) = ($r + $dr, $c + $dc);
 
-                # Which answers ("connects" / "doesn't") can the neighbour give?
                 my %ok;
                 if ($nr < 0 || $nc < 0 || $nr >= $h || $nc >= $w || !$cand[$nr][$nc]) {
                     %ok = (0 => 1);
@@ -75,24 +69,16 @@ for my $r (0 .. $h - 1) {
 
 print "Part 1: $total\n";
 
-# ---------------------------------------------------------------------------
-# Part 2: every edge between two neighbouring tiles is on (1), off (0) or
-# unknown (-1). Each trace tile needs exactly two "on" edges, and all on-edges
-# together must form one single closed loop. Rules fill in what is forced;
-# when they get stuck, an edge is guessed and the guess undone if it fails.
-# ---------------------------------------------------------------------------
-
 my $n = $h * $w;
 my @wall  = map { substr($grid[int($_ / $w)], $_ % $w, 1) eq '#' ? 1 : 0 } 0 .. $n - 1;
 my $cells = grep { !$_ } @wall;
 
-my @edge    = (-1) x (2 * $n);  # right edge of cell i at i, down edge at n + i
-my @partner = (0 .. $n - 1);    # other end of the path a path end belongs to
+my @edge    = (-1) x (2 * $n);
+my @partner = (0 .. $n - 1);
 my ($on_total, $closed) = (0, 0);
 my @trail;
 my @queue;
 
-# Edge of a cell in a direction, or undef if it leads off the board / into '#'
 sub edge_id {
     my ($i, $dir) = @_;
     my ($r, $c) = (int($i / $w), $i % $w);
@@ -124,7 +110,6 @@ sub set_edge {
     $on_total++;
     my ($ea, $eb) = ($partner[$a], $partner[$b]);
     if ($ea == $b) {
-        # This edge closes a loop: only fine if it covers the whole board.
         $closed = 1;
         return $on_total == $cells;
     }
@@ -132,7 +117,6 @@ sub set_edge {
     $partner[$ea] = $eb;
     $partner[$eb] = $ea;
 
-    # Joining the two new path ends directly would close a too small loop.
     if ($on_total + 1 < $cells) {
         for my $dir ($U, $R, $D, $L) {
             my $e2 = edge_id($ea, $dir);
@@ -145,7 +129,6 @@ sub set_edge {
     return 1;
 }
 
-# Count on-edges and collect unknown edges of a cell
 sub look {
     my ($i) = @_;
     my ($on, @unknown) = (0);
@@ -181,7 +164,6 @@ sub undo_to {
     @queue = ();
 }
 
-# Pick an unknown edge to guess, preferring the end of a path with few options
 sub pick {
     my ($best, $best_e);
     for my $i (0 .. $n - 1) {
@@ -209,7 +191,6 @@ sub solve {
     return 0;
 }
 
-# Known traces fix all four of their edges.
 for my $i (0 .. $n - 1) {
     my $ch = substr($grid[int($i / $w)], $i % $w, 1);
     next unless exists $shape{$ch};

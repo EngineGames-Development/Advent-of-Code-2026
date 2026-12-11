@@ -1,10 +1,6 @@
 use std::env;
 use std::fs;
 
-// Part 2: every edge between two neighbouring tiles is "on", "off"
-// or unknown. Each trace tile needs exactly two "on" edges, and all on-edges
-// together must form one single closed loop.
-
 const U: u8 = 1;
 const R: u8 = 2;
 const D: u8 = 4;
@@ -32,8 +28,8 @@ struct Solver {
     h: usize,
     w: usize,
     wall: Vec<bool>,
-    edge: Vec<i8>,       // right edge of cell i at i, down edge at h*w + i
-    partner: Vec<usize>, // other end of the path a path end belongs to
+    edge: Vec<i8>,
+    partner: Vec<usize>,
     on_total: usize,
     closed: bool,
     cells: usize,
@@ -42,7 +38,6 @@ struct Solver {
 }
 
 impl Solver {
-    // Edge of a cell in a direction, or None if it leads off the board / into '#'
     fn edge_id(&self, i: usize, dir: u8) -> Option<usize> {
         let (r, c) = (i / self.w, i % self.w);
         let n = self.h * self.w;
@@ -78,7 +73,6 @@ impl Solver {
         self.on_total += 1;
         let (ea, eb) = (self.partner[a], self.partner[b]);
         if ea == b {
-            // This edge closes a loop: only fine if it is the whole board.
             self.closed = true;
             return self.on_total == self.cells;
         }
@@ -87,7 +81,6 @@ impl Solver {
         self.partner[ea] = eb;
         self.partner[eb] = ea;
 
-        // Joining the two new path ends directly would close a too small loop.
         if self.on_total + 1 < self.cells {
             for dir in [U, R, D, L] {
                 if let Some(e2) = self.edge_id(ea, dir) {
@@ -145,8 +138,6 @@ impl Solver {
         self.queue.clear();
     }
 
-    // Pick an unknown edge to guess, preferring the end of a path with
-    // the fewest options.
     fn pick(&self) -> Option<usize> {
         let mut best: Option<(usize, usize)> = None;
         for i in 0..self.h * self.w {
@@ -212,7 +203,6 @@ fn part2(grid: &[Vec<char>]) -> u64 {
         queue: (0..h * w).collect(),
     };
 
-    // Known traces fix all four of their edges.
     for i in 0..h * w {
         let ch = grid[i / w][i % w];
         if let Some(&(_, mask, _)) = SHAPES.iter().find(|s| s.0 == ch) {
@@ -249,15 +239,11 @@ fn part2(grid: &[Vec<char>]) -> u64 {
     total
 }
 
-// Part 1: cross out shapes that cannot fit next to their neighbours until
-// nothing changes, then count every tile with exactly one shape left.
 fn part1(grid: &[Vec<char>]) -> u64 {
 
     let h = grid.len();
     let w = grid[0].len();
 
-    // For every tile a bitmask of the shapes it could still be
-    // (bit i = SHAPES[i]). None means obstruction.
     let mut cand: Vec<Vec<Option<u8>>> = grid
         .iter()
         .map(|row| {
@@ -273,7 +259,6 @@ fn part1(grid: &[Vec<char>]) -> u64 {
 
     let dirs: [(isize, isize, u8, u8); 4] = [(-1, 0, U, D), (0, 1, R, L), (1, 0, D, U), (0, -1, L, R)];
 
-    // Remove shapes that no neighbour can agree with, until nothing changes.
     let mut changed = true;
     while changed {
         changed = false;
@@ -286,7 +271,6 @@ fn part1(grid: &[Vec<char>]) -> u64 {
                     let nr = r as isize + dr;
                     let nc = c as isize + dc;
 
-                    // Which answers can the neighbour give? (connects, doesn't)
                     let (mut yes, mut no) = (false, false);
                     let neighbour = if nr < 0 || nc < 0 || nr >= h as isize || nc >= w as isize {
                         None
@@ -348,7 +332,6 @@ fn main() {
 
     println!("Part 1: {}", part1(&grid));
 
-    // The search can recurse deeply, so give it a big stack.
     let p2 = std::thread::Builder::new()
         .stack_size(1 << 30)
         .spawn(move || part2(&grid))

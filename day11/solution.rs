@@ -2,14 +2,14 @@ use std::env;
 use std::fs;
 
 enum Kind {
-    Add, // acc = acc + X
-    Sub, // acc = X - acc
+    Add,
+    Sub,
 }
 
 struct Instruction {
     kind: Kind,
     x: i64,
-    cond: Option<(char, i64)>, // "if acc < Y" or "if acc > Y"
+    cond: Option<(char, i64)>,
 }
 
 fn parse(line: &str) -> Option<Instruction> {
@@ -30,7 +30,6 @@ fn parse(line: &str) -> Option<Instruction> {
     }
 }
 
-// Run the program top to bottom, starting with the item number
 fn run(program: &[Instruction], mut acc: i64) -> i64 {
     for ins in program {
         let allowed = match ins.cond {
@@ -48,17 +47,12 @@ fn run(program: &[Instruction], mut acc: i64) -> i64 {
     acc
 }
 
-// Part 2: run the program on ALL integers at once. Every step maps whole
-// ranges of numbers one-to-one, so it is enough to remember which values acc
-// can have and from how many different start values: a sorted list of
-// disjoint ranges [lo, hi], each with a count.
 const INF: i128 = 1 << 100;
 
 type Ranges = Vec<(i128, i128, u128)>;
 
-// Merge overlapping ranges by adding up their counts
 fn normalize(ranges: Ranges) -> Ranges {
-    let mut events: Vec<(i128, i128)> = Vec::new(); // (position, +count / -count)
+    let mut events: Vec<(i128, i128)> = Vec::new();
     for &(lo, hi, n) in &ranges {
         events.push((lo, n as i128));
         events.push((hi + 1, -(n as i128)));
@@ -76,7 +70,6 @@ fn normalize(ranges: Ranges) -> Ranges {
         }
         if count > 0 && i < events.len() {
             let end = events[i].0 - 1;
-            // Join with the previous range if it continues with the same count
             match out.last_mut() {
                 Some(last) if last.1 + 1 == pos && last.2 == count as u128 => last.1 = end,
                 _ => out.push((pos, end, count as u128)),
@@ -90,7 +83,6 @@ fn count_inputs(program: &[Instruction], target: i64) -> u128 {
     let mut ranges: Ranges = vec![(-INF, INF, 1)];
 
     for ins in program {
-        // Values for which this instruction runs: [a, b]
         let (a, b) = match ins.cond {
             None => (-INF, INF),
             Some(('<', y)) => (-INF, y as i128 - 1),
@@ -105,12 +97,10 @@ fn count_inputs(program: &[Instruction], target: i64) -> u128 {
                 next.push((lo, hi, n));
                 continue;
             }
-            // The part where the instruction runs moves (or is mirrored)
             match ins.kind {
                 Kind::Add => next.push((rlo + x, rhi + x, n)),
                 Kind::Sub => next.push((x - rhi, x - rlo, n)),
             }
-            // The parts where it is skipped stay where they are
             if lo < rlo {
                 next.push((lo, rlo - 1, n));
             }

@@ -3,7 +3,6 @@ use std::collections::{BinaryHeap, HashMap, VecDeque};
 use std::env;
 use std::fs;
 
-// Shortest distance from `start` to every cell, ignoring other robots
 fn bfs(open: &[bool], w: usize, start: usize) -> Vec<u32> {
     let mut dist = vec![u32::MAX; open.len()];
     let mut queue = VecDeque::from([start]);
@@ -19,7 +18,6 @@ fn bfs(open: &[bool], w: usize, start: usize) -> Vec<u32> {
     dist
 }
 
-// All orderings of 0..n (regions only have a handful of robots)
 fn permutations(n: usize) -> Vec<Vec<usize>> {
     if n == 0 {
         return vec![vec![]];
@@ -35,10 +33,6 @@ fn permutations(n: usize) -> Vec<Vec<usize>> {
     out
 }
 
-// Fewest moves to bring the robots into separate shelters (robots block
-// each other). A* over the positions of all robots together; the estimate
-// is the best assignment of robots to shelters if they could pass through
-// each other, which never overestimates.
 fn solve(open: &[bool], w: usize, robots: &[usize], shelters: &[usize]) -> u32 {
     let to_shelter: Vec<Vec<u32>> = shelters.iter().map(|&s| bfs(open, w, s)).collect();
     let perms = permutations(robots.len());
@@ -56,7 +50,6 @@ fn solve(open: &[bool], w: usize, robots: &[usize], shelters: &[usize]) -> u32 {
             .unwrap()
     };
 
-    // Robots are identical, so a state is the sorted list of their positions.
     let mut start = robots.to_vec();
     start.sort();
 
@@ -92,9 +85,6 @@ fn solve(open: &[bool], w: usize, robots: &[usize], shelters: &[usize]) -> u32 {
     panic!("no solution");
 }
 
-// Part 2 (broadcast mode): every instruction moves all robots of a region
-// at once. Robots that are furthest along the direction move first, so one
-// robot can follow right behind another. Returns the new sorted positions.
 fn broadcast(open: &[bool], pos: &[usize], d: isize) -> Vec<usize> {
     let mut order: Vec<usize> = (0..pos.len()).collect();
     order.sort_by_key(|&r| Reverse(pos[r] as isize * d.signum()));
@@ -109,8 +99,6 @@ fn broadcast(open: &[bool], pos: &[usize], d: isize) -> Vec<usize> {
     next
 }
 
-// A* over the positions of all robots. One instruction moves each robot at
-// most one step, so "the robot furthest from any shelter" is a lower bound.
 fn solve_broadcast(open: &[bool], w: usize, robots: &[usize], shelters: &[usize]) -> u32 {
     let mut dist = vec![u32::MAX; open.len()];
     let mut queue: VecDeque<usize> = shelters.iter().copied().collect();
@@ -140,7 +128,6 @@ fn solve_broadcast(open: &[bool], w: usize, robots: &[usize], shelters: &[usize]
         if best[&pos] < g {
             continue;
         }
-        // Every robot stands on a shelter (and never two on one cell).
         if estimate(&pos) == 0 {
             return g;
         }
@@ -170,7 +157,6 @@ fn main() {
         let cells: Vec<u8> = lines.iter().flat_map(|l| l.bytes()).collect();
         let open: Vec<bool> = cells.iter().map(|&c| c != b'#').collect();
 
-        // Areas that are not connected to each other can be solved separately.
         let mut area = vec![usize::MAX; cells.len()];
         let mut total = 0;
         for i in 0..cells.len() {

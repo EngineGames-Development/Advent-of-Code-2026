@@ -6,7 +6,6 @@ open my $fh, '<', $file or die $!;
 my $input = do { local $/; <$fh> };
 close $fh;
 
-# Shortest distance from $start to every cell, ignoring other robots
 sub bfs {
     my ($open, $w, $start) = @_;
     my @dist = (undef) x @$open;
@@ -23,7 +22,6 @@ sub bfs {
     return \@dist;
 }
 
-# All orderings of 0..n-1 (regions only have a handful of robots)
 sub permutations {
     my ($n) = @_;
     return ([]) if $n == 0;
@@ -38,10 +36,6 @@ sub permutations {
     return @out;
 }
 
-# Fewest moves to bring the robots into separate shelters (robots block
-# each other). A* over the positions of all robots together; the estimate
-# is the best assignment of robots to shelters if they could pass through
-# each other, which never overestimates.
 sub solve {
     my ($open, $w, $robots, $shelters) = @_;
     my @to_shelter = map { bfs($open, $w, $_) } @$shelters;
@@ -58,11 +52,9 @@ sub solve {
         return $min;
     };
 
-    # Robots are identical, so a state is the sorted list of their positions.
     my @start = sort { $a <=> $b } @$robots;
     my %best = (join(',', @start) => 0);
 
-    # Moves cost 1, so the open list can be a list of buckets per f value.
     my @bucket;
     push @{ $bucket[ $estimate->(@start) ] }, [0, @start];
 
@@ -91,9 +83,6 @@ sub solve {
     die "no solution\n";
 }
 
-# Part 2 (broadcast mode): every instruction moves all robots of a region at
-# once. Robots that are furthest along the direction move first, so one robot
-# can follow right behind another. Returns the new sorted positions.
 sub broadcast {
     my ($open, $d, @pos) = @_;
     my $sign = $d <=> 0;
@@ -109,8 +98,6 @@ sub broadcast {
     return sort { $a <=> $b } @pos;
 }
 
-# A* over the positions of all robots. One instruction moves each robot at
-# most one step, so "the robot furthest from any shelter" is a lower bound.
 sub solve_broadcast {
     my ($open, $w, $robots, $shelters) = @_;
 
@@ -141,7 +128,6 @@ sub solve_broadcast {
         while (my $item = pop @{ $bucket[$f] || [] }) {
             my ($g, @pos) = @$item;
             next if $best{ join ',', @pos } < $g;
-            # Every robot stands on a shelter (and never two on one cell).
             return $g if $estimate->(@pos) == 0;
 
             for my $d (-$w, $w, -1, 1) {
@@ -165,7 +151,6 @@ for my $block (split /\n\s*\n/, $input) {
     my @cells = map { split // } @lines;
     my @open  = map { $_ ne '#' ? 1 : 0 } @cells;
 
-    # Areas that are not connected to each other can be solved separately.
     my @seen;
     my $total = 0;
     for my $i (0 .. $#cells) {

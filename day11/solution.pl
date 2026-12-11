@@ -4,7 +4,6 @@ use warnings;
 my $file = shift // 'input.txt';
 open my $fh, '<', $file or die $!;
 
-# Each instruction: [kind, X, condition operator or undef, Y]
 my @program;
 while (my $line = <$fh>) {
     next unless $line =~ /^acc = (?:acc \+ (-?\d+)|(-?\d+) - acc)(?: if acc ([<>]) (-?\d+))?\s*$/;
@@ -12,7 +11,6 @@ while (my $line = <$fh>) {
 }
 close $fh;
 
-# Run the program top to bottom, starting with the item number
 sub run {
     my ($acc) = @_;
     for my $ins (@program) {
@@ -25,14 +23,8 @@ sub run {
 
 print "Part 1: ", run(2026), "\n";
 
-# Part 2: run the program on ALL integers at once. Every step maps whole
-# ranges of numbers one-to-one, so it is enough to remember which values acc
-# can have and from how many different start values: a sorted list of
-# disjoint ranges [lo, hi, count]. All real values stay far below 2**53,
-# so Perl's numbers are exact here; INF only marks "endless".
 my $INF = 2**70;
 
-# Merge overlapping ranges by adding up their counts
 sub normalize {
     my @events;
     for (@_) {
@@ -49,7 +41,6 @@ sub normalize {
         $count += $events[$i++][1] while $i < @events && $events[$i][0] == $pos;
         next unless $count > 0 && $i < @events;
         my $end = $events[$i][0] - 1;
-        # Join with the previous range if it continues with the same count
         if (@out && $out[-1][1] + 1 == $pos && $out[-1][2] == $count) {
             $out[-1][1] = $end;
         } else {
@@ -66,7 +57,6 @@ sub count_inputs {
     for my $ins (@program) {
         my ($kind, $x, $op, $y) = @$ins;
 
-        # Values for which this instruction runs: [a, b]
         my ($a, $b) = !defined $op ? (-$INF, $INF)
                     : $op eq '<'   ? (-$INF, $y - 1)
                     :                ($y + 1, $INF);
@@ -80,9 +70,7 @@ sub count_inputs {
                 push @next, [$lo, $hi, $n];
                 next;
             }
-            # The part where the instruction runs moves (or is mirrored)
             push @next, $kind eq 'add' ? [$rlo + $x, $rhi + $x, $n] : [$x - $rhi, $x - $rlo, $n];
-            # The parts where it is skipped stay where they are
             push @next, [$lo, $rlo - 1, $n] if $lo < $rlo;
             push @next, [$rhi + 1, $hi, $n] if $rhi < $hi;
         }
