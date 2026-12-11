@@ -14,6 +14,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | 06 | Obscured Airfield | ⭐ | ⭐ | [Code](./day06/) |
 | 07 | Lava Flows | ⭐ | ⭐ | [Code](./day07/) |
 | 08 | Word Pass | ⭐ | ⭐ | [Code](./day08/) |
+| 09 | Peaceful Parlor | ⭐ | ⭐ | [Code](./day09/) |
 
 ## 🚀 How to Run
 
