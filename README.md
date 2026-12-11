@@ -15,6 +15,7 @@ My solutions for [Advent of Code 2026](https://adventofcode.com), written in **R
 | 07 | Lava Flows | ⭐ | ⭐ | [Code](./day07/) |
 | 08 | Word Pass | ⭐ | ⭐ | [Code](./day08/) |
 | 09 | Peaceful Parlor | ⭐ | ⭐ | [Code](./day09/) |
+| 10 | Icy Expanse | ⭐ | ⭐ | [Code](./day10/) |
 
 ## 🚀 How to Run
 
