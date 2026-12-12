@@ -107,7 +107,6 @@ sub solve {
     for (1 .. 20000) {
         my @ap = map { 0 } 1 .. $n;
 
-        # A-transpose * A * p
         for my $e (@equations) {
             my $t = 0;
 

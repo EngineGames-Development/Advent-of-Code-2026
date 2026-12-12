@@ -39,7 +39,6 @@ fn solve(eqs: &[Equation], n: usize, axis: usize) -> Vec<f64> {
     for _ in 0..20000 {
         let mut ap = vec![0.0; n];
 
-        // Calculate A-transpose * A * p
         for e in eqs {
             let t: f64 = e.terms.iter()
                 .map(|&(i, c)| c * p[i])
